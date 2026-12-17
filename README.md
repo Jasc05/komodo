@@ -14,23 +14,6 @@ Autor: Javier Sánchez · Grupo 2GS231.
 Probada en el entorno local; **PSRP/WinRM y SMB contra BOSGAME-SRV real aún no se han probado**: ver
 `docs/cumplimiento_manual.md` y `docs/checklist_dia_martes.md`.
 
-## Requisitos
-Python 3.13/3.14 y, dentro del `venv`: `pip install -r requirements.txt` (PySide6, PySide6-Fluent-Widgets,
-paramiko, pypsrp, smbprotocol, pyinstaller). Para desarrollo: `pip install -r requirements-dev.txt` (pytest, ruff, impacket para la prueba de SMB real).
-
-## Ejecutar
-| Qué | Windows | Linux |
-|---|---|---|
-| App normal (laboratorio real), **sin terminal** | `KOMODO.vbs` (doble clic) o `run_komodo.bat` | `./run_komodo.sh` |
-| App + laboratorio simulado local (pruebas en casa) | `run_devlab.bat` | `./run_devlab.sh` |
-| Autoprueba de integridad | `python -m komodo --selftest` | igual |
-| Pruebas automáticas | `python -m pytest` | igual |
-| Generar ejecutable | `build_windows.bat` | `./build_linux.sh` |
-
-En Windows la app se abre **centrada** y sin dejar una ventana de CMD: `KOMODO.vbs` usa `venv\Scripts\pythonw.exe`
-(sin parpadeo); `run_komodo.bat` hace lo mismo y se cierra al instante. Si algo falla al arrancar, se muestra un
-cuadro de aviso y el detalle queda en el registro (`logs/komodo.log`).
-
 ## Acciones implementadas
 1. **Equipos** — Panel principal: inventario, red (sonda TCP) y sesión, por separado.
 2. **Resumen de recursos** — CPU, RAM y disco de equipos conectados, con hora y aviso de dato antiguo.
@@ -63,17 +46,8 @@ cuadro de aviso y el detalle queda en el registro (`logs/komodo.log`).
 31. **Recuperar desde ruta revelada** — solo BOSGAME, solo lectura, SHA-256. Acepta `D:\carpeta`,
     `\\192.168.10.223\EvaluacionSemestral\carpeta` o `EvaluacionSemestral\carpeta`; la ruta no está en el código.
 
-**Servicios de práctica:** por defecto `semestral-tcp` (Debian) y `SemestralTCP` (Windows), puerto TCP 18080
-(editable en Ajustes). Si la orden directa en Linux da «permiso denegado», se reintenta una vez con `sudo -n` y
-queda anotado. SSH, WinRM, SMB, el cortafuegos y los servicios base están protegidos y no se pueden controlar.
-
 ## Arquitectura (resumen)
 `UI (PySide6 + Fluent) → AppController → servicios → adaptadores (Windows/Linux) → SSH (paramiko) | PSRP (pypsrp) + SMB (smbprotocol)`.
 Todo el trabajo de red corre en hilos; la interfaz solo recibe resultados. Las contraseñas viven en memoria
 solo durante el intento de conexión y no se guardan en archivos, logs ni inventario.
 Detalles: `docs/decisiones.md`, `docs/justificacion_tecnologica.md`, `docs/matriz_31_acciones.md`, `docs/cumplimiento_manual.md`.
-
-## Datos
-Windows `%APPDATA%\Komodo`, Linux `~/.local/share/Komodo` (o `--data-dir`): `inventory.json`, `settings.json`,
-`known_hosts`, `history.jsonl`, `logs/`.
->>>>>>> 77afeb3 (Komodo publicado)
